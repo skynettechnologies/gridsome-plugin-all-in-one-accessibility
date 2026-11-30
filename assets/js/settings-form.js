@@ -51,11 +51,21 @@
       widget_icon_size: result.widget_icon_size || defaults.widget_icon_size,
       widget_size: result.widget_size || defaults.widget_size,
       widget_icon_size_custom: wholeNumber(result.widget_icon_size_custom, '') || '',
-      widget_position_top: wholeNumber(result.widget_position_top, 0),
-      widget_position_bottom: wholeNumber(result.widget_position_bottom, 0),
-      widget_position_left: wholeNumber(result.widget_position_left, 0),
-      widget_position_right: wholeNumber(result.widget_position_right, 0)
+      // Exact offsets: null when not saved, so a saved 0 keeps its direction (see fill)
+      widget_position_top: wholeNumber(result.widget_position_top, null),
+      widget_position_bottom: wholeNumber(result.widget_position_bottom, null),
+      widget_position_left: wholeNumber(result.widget_position_left, null),
+      widget_position_right: wholeNumber(result.widget_position_right, null)
     };
+  }
+
+  /**
+   * Is the saved exact offset in the second direction (left / top)? A value above 0 wins,
+   * the first direction (right / bottom) when both are; otherwise a saved 0 in the second
+   * direction counts when the first was not saved (Save leaves the direction not chosen empty).
+   */
+  function secondDirection(first, second) {
+    return !(first > 0) && (second > 0 || (second === 0 && first === null));
   }
 
   /** Put settings into the form. state.customPosition / customSize must be set first. */
@@ -78,32 +88,26 @@
 
     $('#widget_icon_size_custom').value = settings.widget_icon_size_custom;
 
-    // Exact horizontal offset: right wins over left
+    // Exact horizontal offset: right wins over left; nothing saved: To the right, 0
     const xField = $('#custom_position_x_value');
     const xDirection = $('#custom_position_x_dir');
-    if (settings.widget_position_right > 0) {
-      xField.value = settings.widget_position_right;
-      xDirection.value = 'cust-pos-to-the-right';
-    } else if (settings.widget_position_left > 0) {
+    if (secondDirection(settings.widget_position_right, settings.widget_position_left)) {
       xField.value = settings.widget_position_left;
       xDirection.value = 'cust-pos-to-the-left';
     } else {
-      xField.value = 0;
-      xDirection.value = 'cust-pos-to-the-right'; // default direction
+      xField.value = settings.widget_position_right || 0;
+      xDirection.value = 'cust-pos-to-the-right';
     }
 
-    // Exact vertical offset: bottom wins over top
+    // Exact vertical offset: bottom wins over top; nothing saved: To the bottom, 0
     const yField = $('#custom_position_y_value');
     const yDirection = $('#custom_position_y_dir');
-    if (settings.widget_position_bottom > 0) {
-      yField.value = settings.widget_position_bottom;
-      yDirection.value = 'cust-pos-to-the-lower';
-    } else if (settings.widget_position_top > 0) {
+    if (secondDirection(settings.widget_position_bottom, settings.widget_position_top)) {
       yField.value = settings.widget_position_top;
       yDirection.value = 'cust-pos-to-the-upper';
     } else {
-      yField.value = 0;
-      yDirection.value = 'cust-pos-to-the-lower'; // default direction
+      yField.value = settings.widget_position_bottom || 0;
+      yDirection.value = 'cust-pos-to-the-lower';
     }
   }
 

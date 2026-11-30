@@ -1,6 +1,6 @@
 {
   "name": "gridsome-plugin-all-in-one-accessibility",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Free website accessibility widget for Gridsome: improves WCAG 2.0, 2.1, 2.2, ADA and EAA compliance, with a settings page for color, size, position and icon.",
   "keywords": [
     "gridsome",

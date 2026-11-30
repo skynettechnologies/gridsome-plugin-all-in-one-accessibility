@@ -122,6 +122,15 @@
     return { direction: $('#mobile_' + axis + '_dir').value, value: num($('#mobile_' + axis + '_value').value) };
   }
 
+  /**
+   * Is the saved offset in the second direction (left / top)? A value above 0 wins, the first
+   * direction (right / bottom) when both are; otherwise a saved 0 in the second direction counts
+   * when the first was not saved (Save leaves the direction not chosen empty).
+   */
+  function secondDirection(first, second) {
+    return !(num(first) > 0) && (num(second) > 0 || (isSet(second) && !isSet(first)));
+  }
+
   /* =========================================================================
    * Fill / collect
    * ======================================================================= */
@@ -147,14 +156,14 @@
     // Horizontal: center offset first, then right wins over left (as on desktop)
     if (isSet(r.widget_position_horizontal_center_offset_mobile)) {
       setAxis('x', 'center', r.widget_position_horizontal_center_offset_mobile);
-    } else if (num(r.widget_position_left_mobile) > 0 && !(num(r.widget_position_right_mobile) > 0)) {
+    } else if (secondDirection(r.widget_position_right_mobile, r.widget_position_left_mobile)) {
       setAxis('x', 'left', r.widget_position_left_mobile);
     } else {
       setAxis('x', 'right', r.widget_position_right_mobile);
     }
 
     // Vertical: bottom wins over top (as on desktop)
-    if (num(r.widget_position_top_mobile) > 0 && !(num(r.widget_position_bottom_mobile) > 0)) {
+    if (secondDirection(r.widget_position_bottom_mobile, r.widget_position_top_mobile)) {
       setAxis('y', 'top', r.widget_position_top_mobile);
     } else {
       setAxis('y', 'bottom', r.widget_position_bottom_mobile);
